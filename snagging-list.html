@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>New Build Snagging List</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #F7F4EF;
+  --sand: #E8E0D4;
+  --stone: #C4B9A8;
+  --ink: #1C1C1C;
+  --muted: #6B6057;
+  --accent: #B85C38;
+  --green: #3D7A5E;
+  --green-light: #D4EAE0;
+  --amber: #C48A1E;
+  --amber-light: #FAF0D4;
+  --red: #B03030;
+  --red-light: #F5DADA;
+  --blue: #2D5FA0;
+  --blue-light: #D4E2F5;
+  --white: #ffffff;
+  --radius: 12px;
+  --shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  min-height: 100vh;
+  font-size: 16px;
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--ink);
+  color: var(--cream);
+  padding: 1.5rem 1.25rem 1.25rem;
+}
+
+.header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+header h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+header h1 em { font-style: italic; color: var(--stone); }
+
+.header-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.header-fields input {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 8px;
+  color: var(--cream);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem;
+  padding: 0.55rem 0.75rem;
+  outline: none;
+  width: 100%;
+  transition: border-color 0.2s;
+}
+
+.header-fields input:focus { border-color: rgba(255,255,255,0.5); }
+.header-fields input::placeholder { color: var(--stone); }
+.header-fields input.full { grid-column: 1 / -1; }
+
+/* ── SUMMARY BAR ── */
+.summary-bar {
+  background: var(--sand);
+  border-bottom: 1px solid var(--stone);
+  padding: 0.9rem 1.25rem;
+}
+
+.stats-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.7rem;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.stat-dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.stat-dot.open { background: var(--red); }
+.stat-dot.progress { background: var(--amber); }
+.stat-dot.complete { background: var(--green); }
+.stat-dot.na { background: var(--stone); }
+
+.progress-track {
+  height: 7px;
+  background: var(--stone);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--green);
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+
+.progress-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 0.35rem;
+  text-align: right;
+}
+
+/* ── CONTROLS ── */
+.controls {
+  padding: 0.9rem 1.25rem;
+  border-bottom: 1px solid var(--sand);
+  background: var(--white);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+.filter-scroll {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  scrollbar-width: none;
+  margin-bottom: 0.6rem;
+}
+
+.filter-scroll::-webkit-scrollbar { display: none; }
+
+.filter-btn {
+  flex-shrink: 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 0.38rem 0.9rem;
+  border-radius: 20px;
+  border: 1.5px solid var(--stone);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.18s;
+  white-space: nowrap;
+}
+
+.filter-btn.active { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+
+.controls-bottom {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.search-box {
+  flex: 1;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  padding: 0.5rem 0.9rem;
+  border: 1.5px solid var(--stone);
+  border-radius: 20px;
+  background: var(--cream);
+  color: var(--ink);
+  outline: none;
+  min-width: 0;
+}
+
+.search-box:focus { border-color: var(--ink); }
+
+.btn-action {
+  flex-shrink: 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.5rem 0.9rem;
+  border-radius: 20px;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.18s;
+  white-space: nowrap;
+  color: white;
+}
+
+.btn-action:hover { opacity: 0.85; }
+.btn-action:active { opacity: 0.7; }
+.btn-save   { background: var(--green); }
+.btn-load   { background: var(--blue); }
+.btn-print  { background: var(--accent); }
+
+/* ── MAIN ── */
+.main { padding: 1rem 1.25rem 5rem; }
+
+/* ── ROOM SECTION ── */
+.room-section {
+  margin-bottom: 1.25rem;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--sand);
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+
+.room-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.1rem;
+  background: var(--ink);
+  color: var(--cream);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  min-height: 52px;
+}
+
+.room-header h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1rem;
+}
+
+.room-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 0.75rem;
+  color: var(--stone);
+  flex-shrink: 0;
+}
+
+.chevron { transition: transform 0.2s; font-size: 0.7rem; }
+.room-section.collapsed .chevron { transform: rotate(-90deg); }
+.room-section.collapsed .room-body { display: none; }
+
+/* ── SNAG CARD ── */
+.snag-card {
+  border-bottom: 1px solid var(--sand);
+  padding: 0.9rem 1.1rem;
+  transition: background 0.15s;
+}
+
+.snag-card:last-of-type { border-bottom: none; }
+.snag-card.is-complete { opacity: 0.65; }
+
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-bottom: 0.7rem;
+}
+
+.card-desc {
+  flex: 1;
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.priority-pip {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+.pip-high   { background: var(--red); }
+.pip-medium { background: var(--amber); }
+.pip-low    { background: var(--green); }
+
+/* Card fields grid */
+.card-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.field-group { display: flex; flex-direction: column; gap: 0.2rem; }
+.field-group.full { grid-column: 1 / -1; }
+
+.field-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+}
+
+.field-select, .field-input {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem;
+  padding: 0.42rem 0.6rem;
+  border-radius: 8px;
+  border: 1.5px solid var(--sand);
+  background: var(--cream);
+  color: var(--ink);
+  outline: none;
+  width: 100%;
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+}
+
+.field-select:focus, .field-input:focus { border-color: var(--stone); }
+
+.status-open     { background: var(--red-light);   color: var(--red);   border-color: var(--red-light); }
+.status-progress { background: var(--amber-light); color: var(--amber); border-color: var(--amber-light); }
+.status-complete { background: var(--green-light); color: var(--green); border-color: var(--green-light); }
+.status-na       { background: var(--sand);        color: var(--muted); border-color: var(--sand); }
+
+/* Sign off row */
+.signoff-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.signoff-row input[type="checkbox"] {
+  width: 20px; height: 20px;
+  accent-color: var(--green);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.signoff-label { font-size: 0.82rem; color: var(--muted); }
+
+/* ── PHOTO SECTION ── */
+.photo-section { margin-top: 0.3rem; }
+
+.photo-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.photo-thumb {
+  position: relative;
+  width: 72px; height: 72px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1.5px solid var(--sand);
+  flex-shrink: 0;
+}
+
+.photo-thumb img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-del {
+  position: absolute;
+  top: 2px; right: 2px;
+  background: rgba(0,0,0,0.65);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 20px; height: 20px;
+  font-size: 11px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.btn-photo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-light, #F0DDD4);
+  border: 1.5px solid var(--accent);
+  border-radius: 8px;
+  padding: 0.38rem 0.8rem;
+  cursor: pointer;
+  transition: opacity 0.18s;
+}
+
+.btn-photo:active { opacity: 0.7; }
+
+/* ── ADD ITEM ── */
+.add-item-row {
+  padding: 0.7rem 1.1rem;
+  border-top: 1px dashed var(--stone);
+  background: var(--cream);
+}
+
+.btn-add {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* ── MODAL (add item on mobile) ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 200;
+  align-items: flex-end;
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal-sheet {
+  background: var(--white);
+  width: 100%;
+  border-radius: 16px 16px 0 0;
+  padding: 1.5rem 1.25rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.modal-sheet h3 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.15rem;
+}
+
+.modal-sheet input, .modal-sheet select {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  padding: 0.6rem 0.8rem;
+  border: 1.5px solid var(--sand);
+  border-radius: 10px;
+  background: var(--cream);
+  color: var(--ink);
+  outline: none;
+  width: 100%;
+}
+
+.modal-btns { display: flex; gap: 0.75rem; }
+
+.modal-btn {
+  flex: 1;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.7rem;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+}
+
+.modal-btn.confirm { background: var(--ink); color: var(--cream); }
+.modal-btn.cancel  { background: var(--sand); color: var(--muted); }
+
+/* ── PRINT ── */
+@media print {
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+
+  .controls, .btn-action, .btn-add, .btn-photo, .photo-del,
+  .modal-overlay, .add-item-row { display: none !important; }
+
+  body { background: white; font-size: 11pt; }
+
+  .print-cover {
+    display: block !important;
+    page-break-after: always;
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+
+  .print-cover h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.4rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .print-cover .cover-sub {
+    font-size: 1rem;
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+  }
+
+  .cover-detail {
+    text-align: left;
+    max-width: 360px;
+    margin: 0 auto;
+    border: 1px solid var(--sand);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .cover-row {
+    display: flex;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+  }
+
+  .cover-row strong { min-width: 110px; color: var(--muted); font-weight: 600; }
+
+  .sig-block {
+    margin-top: 3rem;
+    border-top: 1px solid var(--stone);
+    padding-top: 0.75rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    max-width: 300px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .summary-bar { display: block !important; padding: 0.75rem 1.25rem; }
+  .stats-row   { display: flex !important; }
+  .progress-track { display: block !important; }
+
+  header {
+    padding: 1rem 1.25rem !important;
+    page-break-inside: avoid;
+  }
+
+  .main { padding: 0.5rem 1rem 1rem; }
+
+  .room-section {
+    box-shadow: none !important;
+    border: 1px solid #ccc !important;
+    page-break-inside: avoid;
+    margin-bottom: 1rem !important;
+  }
+
+  .room-section.collapsed .room-body { display: block !important; }
+
+  .snag-card { page-break-inside: avoid; }
+
+  .card-fields { grid-template-columns: 1fr 1fr 1fr; }
+
+  .photo-thumb { width: 90px; height: 90px; }
+
+  .photo-grid { margin-bottom: 0; }
+}
+
+/* Cover — hidden on screen */
+.print-cover { display: none; }
+
+/* ── DESKTOP tweaks ── */
+@media (min-width: 700px) {
+  header { padding: 2rem 2.5rem 1.8rem; }
+  .header-fields { grid-template-columns: 1fr 1fr 1fr 1fr; }
+  .header-fields input.full { grid-column: auto; }
+  .summary-bar { padding: 1rem 2.5rem; }
+  .controls { padding: 1rem 2.5rem; }
+  .main { padding: 1.5rem 2.5rem 4rem; }
+  .snag-card { padding: 0.9rem 1.4rem; }
+  .card-fields { grid-template-columns: 1fr 1fr 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- PRINT COVER PAGE -->
+<div class="print-cover" id="printCover">
+  <h1>Snagging Report</h1>
+  <p class="cover-sub">New Build Inspection</p>
+  <div class="cover-detail">
+    <div class="cover-row"><strong>Property</strong> <span id="cvAddress">—</span></div>
+    <div class="cover-row"><strong>Builder</strong>  <span id="cvBuilder">—</span></div>
+    <div class="cover-row"><strong>Date</strong>     <span id="cvDate">—</span></div>
+    <div class="cover-row"><strong>Inspector</strong><span id="cvName">—</span></div>
+  </div>
+  <div class="sig-block">
+    Signature: ___________________________
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-top">
+    <h1>New Build<br><em>Snagging List</em></h1>
+  </div>
+  <div class="header-fields">
+    <input type="text" id="propAddress" placeholder="Property address" class="full" oninput="syncCover()" />
+    <input type="text" id="builderName" placeholder="Builder / developer" oninput="syncCover()" />
+    <input type="text" id="inspDate"    placeholder="Inspection date"    oninput="syncCover()" />
+    <input type="text" id="inspName"    placeholder="Your name"          oninput="syncCover()" />
+  </div>
+</header>
+
+<!-- SUMMARY -->
+<div class="summary-bar">
+  <div class="stats-row">
+    <div class="stat"><span class="stat-dot open"></span>    <span id="countOpen">0</span> Open</div>
+    <div class="stat"><span class="stat-dot progress"></span><span id="countProgress">0</span> In Progress</div>
+    <div class="stat"><span class="stat-dot complete"></span><span id="countComplete">0</span> Complete</div>
+    <div class="stat"><span class="stat-dot na"></span>      <span id="countNA">0</span> N/A</div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="progress-label" id="progressText">0% complete</div>
+</div>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <div class="filter-scroll">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="open">Open</button>
+    <button class="filter-btn" data-filter="progress">In Progress</button>
+    <button class="filter-btn" data-filter="complete">Complete</button>
+    <button class="filter-btn" data-filter="high">High Priority</button>
+  </div>
+  <div class="controls-bottom">
+    <input type="text" class="search-box" id="searchBox" placeholder="Search…" />
+    <button class="btn-action btn-save"  onclick="saveProgress()">💾</button>
+    <button class="btn-action btn-load"  onclick="document.getElementById('loadInput').click()">📂</button>
+    <button class="btn-action btn-print" onclick="printReport()">🖨</button>
+    <input type="file" id="loadInput" accept=".json" style="display:none" onchange="loadProgress(event)" />
+  </div>
+</div>
+
+<main class="main" id="mainContent"></main>
+
+<!-- ADD ITEM MODAL -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal-sheet">
+    <h3>Add Snag Item</h3>
+    <input type="text" id="modalDesc" placeholder="Describe the issue…" />
+    <select id="modalPriority">
+      <option value="high">🔴 High Priority</option>
+      <option value="medium" selected>🟡 Medium Priority</option>
+      <option value="low">🟢 Low Priority</option>
+    </select>
+    <div class="modal-btns">
+      <button class="modal-btn cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-btn confirm" onclick="confirmAdd()">Add Item</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── ROOMS DATA ──
+const roomDefs = [
+  { name: "External & Entrance", items: [
+    { desc: "Brickwork — cracks, uneven mortar, staining", priority: "high" },
+    { desc: "Render — cracks, chips, uneven finish", priority: "medium" },
+    { desc: "Roofline — missing/broken tiles, flashing gaps", priority: "high" },
+    { desc: "Guttering & downpipes — alignment, secure fixing", priority: "medium" },
+    { desc: "Soffits & fascias — paint finish, gaps", priority: "low" },
+    { desc: "Front door — seals, alignment, lock operation", priority: "high" },
+    { desc: "Doorbell & number — fitted and working", priority: "low" },
+    { desc: "Driveway & paths — cracks, trip hazards, drainage", priority: "medium" },
+    { desc: "Boundary fencing/walls — complete, plumb, secure", priority: "medium" },
+    { desc: "Gates — operation, fixing, latches", priority: "low" },
+    { desc: "External lighting — working, correctly positioned", priority: "low" },
+    { desc: "Meter boxes — doors fit, labels correct", priority: "low" },
+  ]},
+  { name: "Hallway & Stairs", items: [
+    { desc: "Plaster — cracks, hollows, poor finish", priority: "medium" },
+    { desc: "Skirting boards — mitres, gaps, paint finish", priority: "low" },
+    { desc: "Staircase — no movement, rattles, or squeaks", priority: "high" },
+    { desc: "Handrail — secure, correct height, smooth finish", priority: "high" },
+    { desc: "Spindles — all present, secure, correctly spaced", priority: "medium" },
+    { desc: "Floor covering — level, no bubbles or loose edges", priority: "medium" },
+    { desc: "Light fittings — working, correctly fitted", priority: "low" },
+    { desc: "Sockets & switches — level, plates flush", priority: "low" },
+    { desc: "Smoke detector — present and working", priority: "high" },
+    { desc: "Under-stairs storage — door fits, light working", priority: "low" },
+  ]},
+  { name: "Living / Reception Room", items: [
+    { desc: "Plaster — cracks, hollows, uneven finish", priority: "medium" },
+    { desc: "Ceiling — level, no cracks or staining", priority: "medium" },
+    { desc: "Skirting boards — mitres, gaps, paint finish", priority: "low" },
+    { desc: "Window — opens/closes/locks, handles, seals", priority: "high" },
+    { desc: "Window sill — chips, gaps, paint finish", priority: "low" },
+    { desc: "Floor — level, no springiness, finish consistent", priority: "medium" },
+    { desc: "Sockets — number, position, level, working", priority: "medium" },
+    { desc: "TV/data points — present and working", priority: "low" },
+    { desc: "Radiator — heating, valve operation, no leaks", priority: "high" },
+    { desc: "Light fittings — correct, working, straight", priority: "low" },
+  ]},
+  { name: "Kitchen", items: [
+    { desc: "Units — level, doors aligned, soft-close working", priority: "high" },
+    { desc: "Worktop — joins, finish, no damage", priority: "high" },
+    { desc: "Upstands/splashback — sealed, no gaps", priority: "medium" },
+    { desc: "Sink — secure, waste works, no leaks", priority: "high" },
+    { desc: "Taps — hot/cold correct, no drip", priority: "high" },
+    { desc: "Integrated appliances — all working", priority: "high" },
+    { desc: "Extractor fan — working, ducting connected", priority: "high" },
+    { desc: "Plumbing under sink — no drips or leaks", priority: "high" },
+    { desc: "Tiling — grout consistent, no cracks, level", priority: "medium" },
+    { desc: "Flooring — level, sealed at edges", priority: "medium" },
+    { desc: "Sockets — number, position, RCD protected", priority: "high" },
+    { desc: "Lighting — working, correctly positioned", priority: "low" },
+  ]},
+  { name: "Dining Room", items: [
+    { desc: "Plaster — cracks, hollows, uneven finish", priority: "low" },
+    { desc: "Floor — level, consistent finish", priority: "medium" },
+    { desc: "Skirting boards — mitres, gaps, paint", priority: "low" },
+    { desc: "Radiator — heating, no leaks", priority: "medium" },
+    { desc: "Sockets — number and position correct", priority: "low" },
+    { desc: "Window — operation, handles, seals", priority: "medium" },
+  ]},
+  { name: "Master Bedroom", items: [
+    { desc: "Plaster — cracks, hollows, paint finish", priority: "medium" },
+    { desc: "Ceiling — level, no marks or cracks", priority: "low" },
+    { desc: "Window — operation, locks, trickle vents", priority: "high" },
+    { desc: "Floor — level, finish consistent, no creaks", priority: "medium" },
+    { desc: "Fitted wardrobes — level, doors align, smooth operation", priority: "medium" },
+    { desc: "Radiator — heating, no leaks, valve works", priority: "high" },
+    { desc: "Sockets — number, position, working", priority: "low" },
+    { desc: "Lighting — working, centred on ceiling rose", priority: "low" },
+    { desc: "Loft hatch (if present) — insulated, secure", priority: "medium" },
+  ]},
+  { name: "Bedroom 2", items: [
+    { desc: "Plaster — cracks, hollows, paint finish", priority: "medium" },
+    { desc: "Window — operation, locks, handles", priority: "high" },
+    { desc: "Floor — level, finish consistent", priority: "medium" },
+    { desc: "Radiator — heating, no leaks", priority: "high" },
+    { desc: "Sockets — number and position correct", priority: "low" },
+  ]},
+  { name: "Bedroom 3", items: [
+    { desc: "Plaster — cracks, hollows, paint finish", priority: "medium" },
+    { desc: "Window — operation, locks, handles", priority: "high" },
+    { desc: "Floor — level, finish consistent", priority: "medium" },
+    { desc: "Radiator — heating, no leaks", priority: "high" },
+    { desc: "Sockets — number and position correct", priority: "low" },
+  ]},
+  { name: "En Suite", items: [
+    { desc: "Shower — water pressure, temperature, drainage", priority: "high" },
+    { desc: "Shower tray — no movement, sealed, no leaks", priority: "high" },
+    { desc: "Shower screen/door — seals, opens/closes correctly", priority: "medium" },
+    { desc: "Tiling — grout consistent, no cracks, correctly sealed", priority: "high" },
+    { desc: "Basin — secure, waste works, no leaks under", priority: "high" },
+    { desc: "Taps — hot/cold correct, no drip", priority: "high" },
+    { desc: "Mirror/cabinet — secure, level", priority: "low" },
+    { desc: "Extractor fan — working, adequate extraction", priority: "high" },
+    { desc: "Flooring — non-slip, sealed at edges", priority: "medium" },
+    { desc: "Sockets — shaver socket only, correctly positioned", priority: "low" },
+    { desc: "Towel rail — heating, secure", priority: "low" },
+  ]},
+  { name: "Family Bathroom", items: [
+    { desc: "Bath — secure, no flex, sealed at all edges", priority: "high" },
+    { desc: "Taps — hot/cold correct, no drip", priority: "high" },
+    { desc: "Shower over bath (if applicable) — pressure, drainage", priority: "high" },
+    { desc: "WC — flushes correctly, no leak at base/cistern", priority: "high" },
+    { desc: "Basin — secure, waste works, no leaks under", priority: "high" },
+    { desc: "Tiling — grout consistent, no cracks, sealed", priority: "high" },
+    { desc: "Extractor fan — working, adequate extraction", priority: "high" },
+    { desc: "Flooring — non-slip, sealed at edges", priority: "medium" },
+    { desc: "Mirror/cabinet — secure, level", priority: "low" },
+    { desc: "Towel rail — heating, secure, working", priority: "low" },
+  ]},
+  { name: "WC / Cloakroom", items: [
+    { desc: "WC — flushes correctly, no leak at base/cistern", priority: "high" },
+    { desc: "Basin — secure, waste works, no leaks", priority: "high" },
+    { desc: "Taps — correct labelling, no drip", priority: "medium" },
+    { desc: "Tiling — grout consistent, sealed", priority: "medium" },
+    { desc: "Extractor fan — working", priority: "high" },
+    { desc: "Door — closes fully, lock works", priority: "medium" },
+  ]},
+  { name: "Utility Room", items: [
+    { desc: "Plumbing connections — secure, no leaks", priority: "high" },
+    { desc: "Washing machine point — working stop tap", priority: "high" },
+    { desc: "Dryer vent — correctly ducted to outside", priority: "high" },
+    { desc: "Units — level, doors aligned", priority: "medium" },
+    { desc: "Flooring — level, sealed at edges", priority: "medium" },
+    { desc: "Sockets — number and RCD protection", priority: "high" },
+  ]},
+  { name: "Garage", items: [
+    { desc: "Door — operation, seals, lock", priority: "high" },
+    { desc: "Walls & ceiling — plaster/block finish", priority: "low" },
+    { desc: "Electrics — lights, sockets working", priority: "medium" },
+    { desc: "Drainage (if applicable)", priority: "medium" },
+    { desc: "Fire door to house — self-closing, correct spec", priority: "high" },
+    { desc: "Concrete floor — level, no cracks", priority: "medium" },
+  ]},
+  { name: "Garden & Rear", items: [
+    { desc: "Turf/topsoil — laid, level, no bare patches", priority: "medium" },
+    { desc: "Patio/paving — level, drainage away from house", priority: "high" },
+    { desc: "Rear fencing — complete, secure, correct height", priority: "medium" },
+    { desc: "Gate (if applicable) — operation, latches", priority: "low" },
+    { desc: "External tap — working, no leaks", priority: "low" },
+    { desc: "External sockets — working, weatherproof", priority: "medium" },
+    { desc: "Rear door — seals, alignment, lock operation", priority: "high" },
+    { desc: "Drainage — gullies clear, no standing water", priority: "high" },
+  ]},
+  { name: "Boiler & Services", items: [
+    { desc: "Boiler — pressure correct, fires up, no errors", priority: "high" },
+    { desc: "Boiler manual & warranty card — present", priority: "high" },
+    { desc: "All radiators heating — check each room", priority: "high" },
+    { desc: "Hot water — adequate pressure and temperature", priority: "high" },
+    { desc: "Consumer unit — clearly labelled, RCD present", priority: "high" },
+    { desc: "All sockets — tested and working", priority: "high" },
+    { desc: "Carbon monoxide detector — present and working", priority: "high" },
+    { desc: "Smoke alarms — all present and tested", priority: "high" },
+    { desc: "MVHR/ventilation system (if applicable) — working", priority: "medium" },
+    { desc: "Broadband/phone points — correctly installed", priority: "low" },
+  ]},
+  { name: "Loft & Insulation", items: [
+    { desc: "Loft — accessible, insulation present and adequate", priority: "high" },
+    { desc: "Roof structure — no visible defects or damp", priority: "high" },
+    { desc: "Loft hatch — insulated, draught-proofed", priority: "medium" },
+    { desc: "Water tank (if present) — insulated, secure", priority: "medium" },
+  ]},
+];
+
+// ── STATE ──
+let data = roomDefs.map(r => ({
+  name: r.name,
+  collapsed: false,
+  items: r.items.map(it => ({
+    desc: it.desc,
+    priority: it.priority || "medium",
+    status: "open",
+    contractor: "",
+    signedOff: false,
+    notes: "",
+    photos: []   // array of base64 strings
+  }))
+}));
+
+let filterMode = "all";
+let searchTerm = "";
+let modalRoomIndex = null;
+
+// ── RENDER ──
+function render() {
+  const container = document.getElementById("mainContent");
+  container.innerHTML = "";
+
+  data.forEach((room, ri) => {
+    const filteredItems = room.items.filter(item => {
+      if (filterMode === "open"     && item.status !== "open")     return false;
+      if (filterMode === "progress" && item.status !== "progress") return false;
+      if (filterMode === "complete" && item.status !== "complete") return false;
+      if (filterMode === "high"     && item.priority !== "high")   return false;
+      if (searchTerm && !item.desc.toLowerCase().includes(searchTerm)) return false;
+      return true;
+    });
+
+    if (filteredItems.length === 0) return;
+
+    const section = document.createElement("div");
+    section.className = "room-section" + (room.collapsed ? " collapsed" : "");
+
+    const doneCount = filteredItems.filter(i => i.status === "complete" || i.status === "na").length;
+
+    let cardsHTML = filteredItems.map(item => {
+      const ii = room.items.indexOf(item);
+      const pipClass = { high: "pip-high", medium: "pip-medium", low: "pip-low" }[item.priority] || "pip-medium";
+
+      const photosHTML = item.photos.map((src, pi) => `
+        <div class="photo-thumb">
+          <img src="${src}" alt="Photo ${pi+1}" />
+          <button class="photo-del" onclick="deletePhoto(${ri},${ii},${pi})" title="Remove">✕</button>
+        </div>
+      `).join("");
+
+      return `
+      <div class="snag-card ${item.status === 'complete' ? 'is-complete' : ''}">
+        <div class="card-top">
+          <span class="priority-pip ${pipClass}"></span>
+          <div class="card-desc">${item.desc}</div>
+        </div>
+        <div class="card-fields">
+          <div class="field-group">
+            <span class="field-label">Status</span>
+            <select class="field-select status-${item.status === 'progress' ? 'progress' : item.status}"
+              onchange="updateStatus(${ri},${ii},this)">
+              <option value="open"     ${item.status==='open'?'selected':''}>Open</option>
+              <option value="progress" ${item.status==='progress'?'selected':''}>In Progress</option>
+              <option value="complete" ${item.status==='complete'?'selected':''}>Complete</option>
+              <option value="na"       ${item.status==='na'?'selected':''}>N/A</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <span class="field-label">Priority</span>
+            <select class="field-select" onchange="updateField(${ri},${ii},'priority',this.value); render();">
+              <option value="high"   ${item.priority==='high'?'selected':''}>🔴 High</option>
+              <option value="medium" ${item.priority==='medium'?'selected':''}>🟡 Medium</option>
+              <option value="low"    ${item.priority==='low'?'selected':''}>🟢 Low</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <span class="field-label">Contractor</span>
+            <input class="field-input" value="${escHtml(item.contractor)}" placeholder="Name / firm…"
+              onchange="updateField(${ri},${ii},'contractor',this.value)" />
+          </div>
+          <div class="field-group">
+            <span class="field-label">Notes</span>
+            <input class="field-input" value="${escHtml(item.notes)}" placeholder="Add note…"
+              onchange="updateField(${ri},${ii},'notes',this.value)" />
+          </div>
+        </div>
+        <div class="signoff-row">
+          <input type="checkbox" ${item.signedOff?'checked':''}
+            onchange="updateField(${ri},${ii},'signedOff',this.checked); updateSummary();" />
+          <span class="signoff-label">${item.signedOff ? '✓ Signed off' : 'Pending sign-off'}</span>
+        </div>
+        <div class="photo-section">
+          <div class="photo-grid" id="photos-${ri}-${ii}">${photosHTML}</div>
+          <label class="btn-photo">
+            📷 Add Photo
+            <input type="file" accept="image/*" capture="environment" multiple style="display:none"
+              onchange="handlePhotos(${ri},${ii},this)" />
+          </label>
+        </div>
+      </div>`;
+    }).join("");
+
+    section.innerHTML = `
+      <div class="room-header" onclick="toggleRoom(${ri})">
+        <h2>${room.name}</h2>
+        <div class="room-meta">
+          <span>${doneCount}/${filteredItems.length} done</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="room-body">
+        ${cardsHTML}
+        <div class="add-item-row">
+          <button class="btn-add" onclick="openModal(${ri})">+ Add item to ${room.name}</button>
+        </div>
+      </div>`;
+
+    container.appendChild(section);
+  });
+
+  updateSummary();
+}
+
+// ── HELPERS ──
+function escHtml(str) {
+  return (str || "").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function updateStatus(ri, ii, select) {
+  const val = select.value;
+  data[ri].items[ii].status = val;
+  select.className = "field-select status-" + (val === "progress" ? "progress" : val);
+  updateSummary();
+  const card = select.closest(".snag-card");
+  if (card) card.className = "snag-card" + (val === "complete" ? " is-complete" : "");
+}
+
+function updateField(ri, ii, field, value) {
+  data[ri].items[ii][field] = value;
+}
+
+function toggleRoom(ri) {
+  data[ri].collapsed = !data[ri].collapsed;
+  render();
+}
+
+// ── PHOTOS ──
+function handlePhotos(ri, ii, input) {
+  const files = Array.from(input.files);
+  if (!files.length) return;
+  let loaded = 0;
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      data[ri].items[ii].photos.push(e.target.result);
+      loaded++;
+      if (loaded === files.length) {
+        // re-render just the photo grid
+        const grid = document.getElementById(`photos-${ri}-${ii}`);
+        if (grid) {
+          grid.innerHTML = data[ri].items[ii].photos.map((src, pi) => `
+            <div class="photo-thumb">
+              <img src="${src}" alt="Photo ${pi+1}" />
+              <button class="photo-del" onclick="deletePhoto(${ri},${ii},${pi})" title="Remove">✕</button>
+            </div>
+          `).join("");
+        }
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+  input.value = "";
+}
+
+function deletePhoto(ri, ii, pi) {
+  data[ri].items[ii].photos.splice(pi, 1);
+  const grid = document.getElementById(`photos-${ri}-${ii}`);
+  if (grid) {
+    grid.innerHTML = data[ri].items[ii].photos.map((src, p) => `
+      <div class="photo-thumb">
+        <img src="${src}" alt="Photo ${p+1}" />
+        <button class="photo-del" onclick="deletePhoto(${ri},${ii},${p})" title="Remove">✕</button>
+      </div>
+    `).join("");
+  }
+}
+
+// ── MODAL ──
+function openModal(ri) {
+  modalRoomIndex = ri;
+  document.getElementById("modalDesc").value = "";
+  document.getElementById("modalPriority").value = "medium";
+  document.getElementById("addModal").classList.add("open");
+  setTimeout(() => document.getElementById("modalDesc").focus(), 100);
+}
+
+function closeModal() {
+  document.getElementById("addModal").classList.remove("open");
+  modalRoomIndex = null;
+}
+
+function confirmAdd() {
+  const desc = document.getElementById("modalDesc").value.trim();
+  if (!desc) return;
+  const priority = document.getElementById("modalPriority").value;
+  data[modalRoomIndex].items.push({ desc, priority, status: "open", contractor: "", signedOff: false, notes: "", photos: [] });
+  closeModal();
+  render();
+}
+
+document.getElementById("addModal").addEventListener("click", e => {
+  if (e.target === document.getElementById("addModal")) closeModal();
+});
+
+// ── SUMMARY ──
+function updateSummary() {
+  const all = data.flatMap(r => r.items);
+  const open     = all.filter(i => i.status === "open").length;
+  const progress = all.filter(i => i.status === "progress").length;
+  const complete = all.filter(i => i.status === "complete").length;
+  const na       = all.filter(i => i.status === "na").length;
+  const total    = all.length;
+  const pct      = total ? Math.round(((complete + na) / total) * 100) : 0;
+
+  document.getElementById("countOpen").textContent     = open;
+  document.getElementById("countProgress").textContent = progress;
+  document.getElementById("countComplete").textContent = complete;
+  document.getElementById("countNA").textContent       = na;
+  document.getElementById("progressFill").style.width  = pct + "%";
+  document.getElementById("progressText").textContent  = pct + "% complete";
+}
+
+// ── COVER SYNC ──
+function syncCover() {
+  document.getElementById("cvAddress").textContent = document.getElementById("propAddress").value || "—";
+  document.getElementById("cvBuilder").textContent = document.getElementById("builderName").value || "—";
+  document.getElementById("cvDate").textContent    = document.getElementById("inspDate").value    || "—";
+  document.getElementById("cvName").textContent    = document.getElementById("inspName").value    || "—";
+}
+
+// ── PRINT ──
+function printReport() {
+  syncCover();
+  // Expand all rooms before printing
+  data.forEach(r => r.collapsed = false);
+  render();
+  setTimeout(() => window.print(), 300);
+}
+
+// ── SAVE ──
+function saveProgress() {
+  const meta = {
+    address: document.getElementById("propAddress").value,
+    builder: document.getElementById("builderName").value,
+    date:    document.getElementById("inspDate").value,
+    name:    document.getElementById("inspName").value,
+  };
+  const payload = JSON.stringify({ meta, data }, null, 2);
+  const blob = new Blob([payload], { type: "application/json" });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement("a");
+  a.href     = url;
+  const safeName = (meta.address || "snagging-list").replace(/[^a-z0-9]/gi, "-").toLowerCase();
+  a.download = safeName + "-snag-save.json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ── LOAD ──
+function loadProgress(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed.meta) {
+        document.getElementById("propAddress").value = parsed.meta.address || "";
+        document.getElementById("builderName").value = parsed.meta.builder || "";
+        document.getElementById("inspDate").value    = parsed.meta.date    || "";
+        document.getElementById("inspName").value    = parsed.meta.name    || "";
+        syncCover();
+      }
+      if (parsed.data) {
+        // Ensure photos array exists on old saves
+        parsed.data.forEach(r => r.items.forEach(i => { if (!i.photos) i.photos = []; }));
+        data = parsed.data;
+        render();
+      }
+    } catch {
+      alert("Couldn't read that file — please use a snagging list save file.");
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = "";
+}
+
+// ── FILTERS ──
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    filterMode = btn.dataset.filter;
+    render();
+  });
+});
+
+document.getElementById("searchBox").addEventListener("input", e => {
+  searchTerm = e.target.value.toLowerCase();
+  render();
+});
+
+render();
+syncCover();
+</script>
+</body>
+</html>
